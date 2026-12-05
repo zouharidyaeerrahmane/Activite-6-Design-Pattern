@@ -10,7 +10,9 @@ import net.enset.util.JsonSerializer;
 
 public class Main {
     public static void main(String[] args) {
-        AccountRepository repository = new AccountRepositoryImpl();
+        AccountRepository repository = AccountRepositoryImpl.getInstance();
+        AccountRepository repository2 = AccountRepositoryImpl.getInstance();
+        System.out.println("Meme instance : " + (repository == repository2));
         JsonSerializer<BankAccount> serializer = new JsonSerializer<>();
         repository.populateData();
 

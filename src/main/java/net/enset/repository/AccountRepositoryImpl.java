@@ -11,11 +11,25 @@ import net.enset.model.AccountType;
 import net.enset.model.BankAccount;
 
 public class AccountRepositoryImpl implements AccountRepository {
+    private static final AccountRepositoryImpl INSTANCE;
+
+    static {
+        System.out.println("Singleton instantiation");
+        INSTANCE = new AccountRepositoryImpl();
+    }
+
     private final Map<Long, BankAccount> bankAccounts = new HashMap<>();
     private long accountsCount;
 
+    private AccountRepositoryImpl() {
+    }
+
+    public static AccountRepositoryImpl getInstance() {
+        return INSTANCE;
+    }
+
     @Override
-    public BankAccount save(BankAccount account) {
+    public synchronized BankAccount save(BankAccount account) {
         Long accountId = ++accountsCount;
         account.setAccountId(accountId);
         bankAccounts.put(accountId, account);
@@ -23,28 +37,28 @@ public class AccountRepositoryImpl implements AccountRepository {
     }
 
     @Override
-    public List<BankAccount> findAll() {
+    public synchronized List<BankAccount> findAll() {
         return bankAccounts.values().stream().toList();
     }
 
     @Override
-    public Optional<BankAccount> findById(Long id) {
+    public synchronized Optional<BankAccount> findById(Long id) {
         return Optional.ofNullable(bankAccounts.get(id));
     }
 
     @Override
     public List<BankAccount> search(Predicate<BankAccount> predicate) {
-        return bankAccounts.values().stream().filter(predicate).toList();
+        return findAll().stream().filter(predicate).toList();
     }
 
     @Override
-    public BankAccount update(BankAccount account) {
+    public synchronized BankAccount update(BankAccount account) {
         bankAccounts.put(account.getAccountId(), account);
         return account;
     }
 
     @Override
-    public void deleteById(Long id) {
+    public synchronized void deleteById(Long id) {
         bankAccounts.remove(id);
     }
 
@@ -58,6 +72,10 @@ public class AccountRepositoryImpl implements AccountRepository {
                     .status(Math.random() > 0.5 ? AccountStatus.CREATED : AccountStatus.ACTIVATED)
                     .build();
             save(account);
+        }
+        synchronized (this) {
+            System.out.println(Thread.currentThread().getName()
+                    + " : compteur=" + accountsCount + ", size=" + bankAccounts.size());
         }
     }
 }
