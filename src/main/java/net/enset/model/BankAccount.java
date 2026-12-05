@@ -1,11 +1,12 @@
 package net.enset.model;
 
-public class BankAccount {
+public class BankAccount implements Cloneable {
     private Long accountId;
     private double balance;
     private String currency;
     private AccountType type;
     private AccountStatus status;
+    private Customer customer;
 
     public BankAccount() {
     }
@@ -59,10 +60,28 @@ public class BankAccount {
         this.status = status;
     }
 
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
+    }
+
+    @Override
+    public BankAccount clone() throws CloneNotSupportedException {
+        BankAccount copy = (BankAccount) super.clone();
+        if (customer != null) {
+            copy.customer = customer.clone();
+        }
+        return copy;
+    }
+
     @Override
     public String toString() {
         return "BankAccount{accountId=" + accountId + ", balance=" + balance
-                + ", currency='" + currency + "', type=" + type + ", status=" + status + "}";
+                + ", currency='" + currency + "', type=" + type + ", status=" + status
+                + ", customer=" + customer + "}";
     }
 
     public static class AccountBuilder {
