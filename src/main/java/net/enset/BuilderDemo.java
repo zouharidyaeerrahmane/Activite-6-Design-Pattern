@@ -4,6 +4,7 @@ import net.enset.builder.BankDirector;
 import net.enset.model.AccountStatus;
 import net.enset.model.AccountType;
 import net.enset.model.BankAccount;
+import net.enset.util.JsonSerializer;
 
 public class BuilderDemo {
     public static void main(String[] args) {
@@ -27,6 +28,7 @@ public class BuilderDemo {
 
         System.out.println("Constructeur : " + account1);
         System.out.println("Setters      : " + account2);
-        System.out.println("Builder      : " + account3);
+        System.out.println("Builder, en JSON :");
+        System.out.println(new JsonSerializer<BankAccount>().toJson(account3));
     }
 }
